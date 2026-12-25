@@ -24,6 +24,9 @@
             --border-color: #ccc;
             --icon-color: white;
             --icon-hover: #d9d9d9;
+            --muted-color: #666;
+            --correct-color: #1b7a2b;
+            --wrong-color: #c62828;
         }
 
         body.dark-mode {
@@ -36,6 +39,9 @@
             --border-color: #444;
             --icon-color: #e0e0e0;
             --icon-hover: #fff;
+            --muted-color: #aaa;
+            --correct-color: #66bb6a;
+            --wrong-color: #ef5350;
         }
 
         body {
@@ -113,6 +119,38 @@
 
         th {
             background-color: var(--th-bg);
+        }
+
+        th, td {
+            padding: 0.2rem 0.5rem;
+        }
+
+        .cell {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tricks {
+            color: var(--muted-color);
+        }
+
+        .points {
+            margin-left: auto;
+            font-weight: bold;
+        }
+
+        .correct {
+            color: var(--correct-color);
+        }
+
+        .wrong {
+            color: var(--wrong-color);
+        }
+
+        .total {
+            font-size: 1rem;
         }
 
         th:first-child, td:first-child {

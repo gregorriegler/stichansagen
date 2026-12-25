@@ -1,4 +1,5 @@
 from stichansagen import Stichansagen, rounds_for
+from cells import cell_html, total_html
 from js import window, document, location, URLSearchParams
 from pyodide.ffi.wrappers import add_event_listener
 
@@ -28,14 +29,17 @@ def create_table(headers, rows):
     table.appendChild(thead)
 
     tbody = document.createElement("tbody")
-    for row in rows:
+    for row_idx, row in enumerate(rows):
+        is_total = row_idx == len(rows) - 1
         tr = document.createElement("tr")
-        for cell in row:
+        for col_idx, cell in enumerate(row):
             td = document.createElement("td")
-            if("?" in str(cell)):
-                td.innerHTML = cell.replace("?", "<span class=\"dran\">█</span>")
+            if(col_idx == 0):
+                td.textContent = str(cell)
+            elif(is_total):
+                td.innerHTML = total_html(str(cell))
             else:
-                td.innerHTML = str(cell)
+                td.innerHTML = cell_html(str(cell))
             tr.appendChild(td)
         tbody.appendChild(tr)
     table.appendChild(tbody)
