@@ -44,6 +44,7 @@
             --wrong-bg: #fde7e7;
             --current-bg: #e8f5e9;
             --cursor-color: red;
+            --key: min(calc((100vw - 2.3rem) / 6), 4.5rem);
         }
 
         body.dark-mode {
@@ -126,8 +127,9 @@
         }
 
         table {
-            --row: clamp(1.15rem, calc((100vh - 13.3rem) / (var(--rounds) + 1)), 2.6rem);
-            --row: clamp(1.15rem, calc((100dvh - 13.3rem) / (var(--rounds) + 1)), 2.6rem);
+            --fixed: calc(6.9rem + 2 * var(--key));
+            --row: clamp(1.05rem, calc((100vh - var(--fixed)) / (var(--rounds) + 1)), 2.6rem);
+            --row: clamp(1.05rem, calc((100dvh - var(--fixed)) / (var(--rounds) + 1)), 2.6rem);
             width: 100%;
             height: 100%;
             table-layout: fixed;
@@ -237,7 +239,7 @@
         }
 
         #keypad button {
-            height: 3rem;
+            height: var(--key);
             font-size: 1.3rem;
             font-weight: bold;
             color: var(--text-color);
