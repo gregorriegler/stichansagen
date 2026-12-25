@@ -1,6 +1,7 @@
 from stichansagen import Stichansagen
 from stichansagen import Play
 from stichansagen import rounds_for
+from stichansagen import start_index
 from textwrap import dedent
 
 
@@ -240,3 +241,36 @@ def test_short_game_is_over_after_its_rounds():
     assert game.info() == "Gregor gibt K"
     game.input(0)
     assert game.is_over() == True
+
+def test_first_player_gives_first_by_default():
+    game = Stichansagen(players=["A", "B", "C"])
+    assert game.gibt() == "A"
+    assert game.body()[0] == ["1", "", "?", ""]
+
+def test_other_player_can_give_first():
+    game = Stichansagen(players=["A", "B", "C"], start=1)
+    assert game.gibt() == "B"
+    assert game.body()[0] == ["1", "", "", "?"]
+
+def test_last_player_gives_first_and_first_player_calls():
+    game = Stichansagen(players=["A", "B", "C"], start=2)
+    assert game.gibt() == "C"
+    assert game.body()[0] == ["1", "?", "", ""]
+
+def test_giving_moves_on_from_the_starting_player():
+    game = Stichansagen(players=["A", "B", "C"], start=1)
+    game.load([0, 0, 0, 0, 0, 1])
+    assert game.gibt() == "C"
+    assert game.body()[1] == ["2", "?", "", ""]
+
+def test_start_survives_undo():
+    game = Stichansagen(players=["A", "B", "C"], start=1)
+    game.input(0)
+    game.undo()
+    assert game.body()[0] == ["1", "", "", "?"]
+
+def test_start_index():
+    assert start_index("2") == 2
+    assert start_index(None) == 0
+    assert start_index("foo") == 0
+    assert start_index("-1") == 0
