@@ -203,7 +203,7 @@
             <button id="darkModeToggle" class="icon-button">
                 <i class="fas fa-moon"></i>
             </button>
-            <a href="settings.html" class="icon-button">
+            <a href="settings.html" id="settingsLink" class="icon-button">
                 <i class="fas fa-cog"></i>
             </a>
         </div>
@@ -248,6 +248,12 @@
             } else {
                 enableDarkMode();
             }
+        });
+
+        // Settings keep the current game
+        document.getElementById('settingsLink').addEventListener('click', (event) => {
+            event.preventDefault();
+            window.location.href = 'settings.html' + window.location.search;
         });
 
         // Input Focus Logic

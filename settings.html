@@ -46,18 +46,35 @@
   const playerForm = document.getElementById('playerForm');
   const playerInputs = document.getElementById('playerInputs');
   const addPlayerButton = document.getElementById('addPlayer');
+  const current = new URLSearchParams(location.search);
+  const currentPlayers = current.getAll('p');
+  const currentInputs = current.get('inputs') || '';
   let playerCount = 2;
+
+  function addPlayerField() {
+    playerCount++;
+    const playerField = document.createElement('div');
+    playerField.className = 'player-field';
+    playerField.innerHTML = `
+      <label for="player${playerCount}">Player ${playerCount}:</label>
+      <input type="text" id="player${playerCount}" name="player" required>
+    `;
+    playerInputs.appendChild(playerField);
+  }
+
+  while (playerCount < currentPlayers.length) {
+    addPlayerField();
+  }
+  currentPlayers.forEach((name, idx) => {
+    document.getElementById(`player${idx + 1}`).value = name;
+  });
+  if (current.get('mode') === 'short') {
+    playerForm.elements['mode'].value = 'short';
+  }
 
   addPlayerButton.addEventListener('click', () => {
     if (playerCount < 10) {
-      playerCount++;
-      const playerField = document.createElement('div');
-      playerField.className = 'player-field';
-      playerField.innerHTML = `
-        <label for="player${playerCount}">Player ${playerCount}:</label>
-        <input type="text" id="player${playerCount}" name="player" required>
-      `;
-      playerInputs.appendChild(playerField);
+      addPlayerField();
     } else {
       alert('Maximum 10 players allowed.');
     }
@@ -70,12 +87,21 @@
       .filter(el => el.name === 'player' && el.value.trim() !== '')
       .map(el => el.value.trim());
 
-    const queryParams = players.map(player => `p=${encodeURIComponent(player)}`).join('&');
-    const mode = playerForm.elements['mode'].value;
-    const modeParam = mode === 'short' ? '&mode=short' : '';
-    const targetUrl = `index.html?${queryParams}${modeParam}`;
+    const target = new URLSearchParams();
+    players.forEach(player => target.append('p', player));
+    if (playerForm.elements['mode'].value === 'short') {
+      target.set('mode', 'short');
+    }
+    if (currentInputs) {
+      const sameTable = players.length === currentPlayers.length;
+      if (sameTable) {
+        target.set('inputs', currentInputs);
+      } else if (!confirm('Changing the number of players restarts the game. Continue?')) {
+        return;
+      }
+    }
 
-    window.location.href = targetUrl;
+    window.location.href = `index.html?${target}`;
   });
 </script>
 
