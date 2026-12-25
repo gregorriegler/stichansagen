@@ -6,35 +6,23 @@ def rounds_for(mode):
         return list(SHORT)
     return list(LONG)
 
-def start_index(value):
-    try:
-        return max(int(value), 0)
-    except (TypeError, ValueError):
-        return 0
-
 
 class Stichansagen:
 
-    def __init__(self, rounds = None, players = None, start = 0):
+    def __init__(self, rounds = None, players = None):
         if rounds is None:
             rounds = rounds_for("long")
         self.rounds = rounds
         if players is None:
             players = []
         self.players = players
-        self.start = start
         self.reset()
 
     def reset(self):
         self.inputs = []
         self.plays = {}
         self.roundIndex = 0
-        self.player_round = PlayerRound(self.first_to_call(), self.roundIndex)
-
-    def first_to_call(self):
-        if(not self.players):
-            return 1
-        return (self.gibt_index() + 1) % len(self.players)
+        self.player_round = PlayerRound(1, self.roundIndex)
 
     def add_player(self, name):
         self.players.append(name)
@@ -81,7 +69,8 @@ class Stichansagen:
             self.roundIndex = 0
         elif (len(self.rounds) > self.roundIndex + 1):
             self.roundIndex += 1
-        self.player_round = PlayerRound(self.first_to_call(), self.roundIndex)
+        player = (self.roundIndex + 1) % len(self.players)
+        self.player_round = PlayerRound(player, self.roundIndex)
     
     def next_player(self):
         player = (self.player_round.player + 1) % len(self.players)
@@ -125,7 +114,7 @@ class Stichansagen:
         return self.players[self.gibt_index()]
     
     def gibt_index(self):
-        return (self.roundIndex + self.start) % len(self.players)
+        return self.roundIndex % len(self.players)
 
     def info(self):
         if(self.is_over()):

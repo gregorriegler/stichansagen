@@ -38,11 +38,6 @@
     <label><input type="radio" name="mode" value="long" checked> Long game (1 up to 10 and back down)</label><br>
     <label><input type="radio" name="mode" value="short"> Short game (odd up, even down)</label>
   </div>
-  <div class="player-field">
-    <label for="start">Deals first:</label>
-    <select id="start" name="start"></select>
-    <span id="startHint"></span>
-  </div>
   <button type="button" id="addPlayer">Add Player</button>
   <button type="submit">Submit</button>
 </form>
@@ -54,24 +49,7 @@
   const current = new URLSearchParams(location.search);
   const currentPlayers = current.getAll('p');
   const currentInputs = current.get('inputs') || '';
-  const startSelect = document.getElementById('start');
   let playerCount = 2;
-
-  function playerFields() {
-    return Array.from(playerForm.elements).filter(el => el.name === 'player');
-  }
-
-  function refreshStartOptions() {
-    const selected = startSelect.selectedIndex;
-    startSelect.innerHTML = '';
-    playerFields().forEach((field, idx) => {
-      const option = document.createElement('option');
-      option.value = idx;
-      option.textContent = field.value.trim() || `Player ${idx + 1}`;
-      startSelect.appendChild(option);
-    });
-    startSelect.selectedIndex = Math.max(selected, 0);
-  }
 
   function addPlayerField() {
     playerCount++;
@@ -82,7 +60,6 @@
       <input type="text" id="player${playerCount}" name="player" required>
     `;
     playerInputs.appendChild(playerField);
-    refreshStartOptions();
   }
 
   while (playerCount < currentPlayers.length) {
@@ -94,16 +71,6 @@
   if (current.get('mode') === 'short') {
     playerForm.elements['mode'].value = 'short';
   }
-  refreshStartOptions();
-  const currentStart = parseInt(current.get('start'), 10);
-  if (currentStart > 0 && currentStart < startSelect.options.length) {
-    startSelect.selectedIndex = currentStart;
-  }
-  if (currentInputs) {
-    startSelect.disabled = true;
-    document.getElementById('startHint').textContent = '(can only be changed before the first round)';
-  }
-  playerInputs.addEventListener('input', refreshStartOptions);
 
   addPlayerButton.addEventListener('click', () => {
     if (playerCount < 10) {
@@ -116,15 +83,14 @@
   playerForm.addEventListener('submit', (event) => {
     event.preventDefault(); // Prevent actual form submission
 
-    const players = playerFields().map(el => el.value.trim());
+    const players = Array.from(playerForm.elements)
+      .filter(el => el.name === 'player' && el.value.trim() !== '')
+      .map(el => el.value.trim());
 
     const target = new URLSearchParams();
     players.forEach(player => target.append('p', player));
     if (playerForm.elements['mode'].value === 'short') {
       target.set('mode', 'short');
-    }
-    if (startSelect.selectedIndex > 0) {
-      target.set('start', startSelect.selectedIndex);
     }
     if (currentInputs) {
       const sameTable = players.length === currentPlayers.length;
