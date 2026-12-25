@@ -240,3 +240,27 @@ def test_short_game_is_over_after_its_rounds():
     assert game.info() == "Gregor gibt K"
     game.input(0)
     assert game.is_over() == True
+
+def test_ten_can_be_called_and_played():
+    game = Stichansagen(rounds=[10], players=["Gregor", "Christina"])
+    game.load([0, 10, 0, 10])
+    assert game.body() == [
+        ["10", "10/10:15", "0/0:5"],
+        ["", "15", "5"]
+    ]
+
+def test_ten_is_saved_as_x():
+    game = Stichansagen(rounds=[10], players=["Gregor", "Christina"])
+    game.load([0, 10, 0])
+    assert game.save() == "0X0"
+
+def test_ten_is_loaded_from_x():
+    game = Stichansagen(rounds=[10], players=["Gregor", "Christina"])
+    game.load("0X0x")
+    assert game.inputs == [0, 10, 0, 10]
+    assert game.is_over() == True
+
+def test_load_ignores_other_characters():
+    game = Stichansagen(rounds=[10], players=["Gregor", "Christina"])
+    game.load("0a-1 .")
+    assert game.inputs == [0, 1]

@@ -1,19 +1,18 @@
-from stichansagen import Stichansagen, rounds_for
+from stichansagen import Stichansagen, rounds_for, is_input, parse_input
 from cells import cell_html, total_html
 from js import window, document, location, URLSearchParams
 from pyodide.ffi.wrappers import add_event_listener
 
 
-input_field = document.getElementById("inputs")
 output = document.getElementById("output")
 game_container = document.getElementById("game")
+keypad = document.getElementById("keypad")
 
 queryString = URLSearchParams.new(location.search)
 players = queryString.getAll("p")
 game = Stichansagen(rounds=rounds_for(queryString.get("mode")), players=players)
 if(queryString.get("inputs")):
     game.load(queryString.get("inputs"))
-    input_field.value = game.save()
 
 def create_table(headers, rows):
     table = document.createElement("table")
@@ -52,15 +51,34 @@ def draw_game(game):
     game_container.appendChild(table)
     output.innerHTML = game.info()
 
-def handle_keypress(_):
-    game.reset()
-    game.load(input_field.value)
-    input_field.value = game.save()
+def refresh():
     queryString.set("inputs", game.save())
     window.history.pushState(None, None, f"?{queryString}")
     draw_game(game)
 
+def press(key):
+    if(key == "undo"):
+        game.undo()
+    elif(is_input(key)):
+        game.input(parse_input(key))
+    else:
+        return
+    refresh()
+
+def handle_click(event):
+    button = event.target.closest("[data-key]")
+    if(button):
+        press(button.dataset.key)
+
+def handle_keydown(event):
+    if(event.ctrlKey or event.metaKey or event.altKey):
+        return
+    if(event.key == "Backspace"):
+        press("undo")
+    elif(len(event.key) == 1):
+        press(event.key)
+
 draw_game(game)
 
-add_event_listener(input_field, "input", handle_keypress)
-
+add_event_listener(keypad, "click", handle_click)
+add_event_listener(document, "keydown", handle_keydown)

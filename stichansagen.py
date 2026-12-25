@@ -1,6 +1,21 @@
 LONG = [1,2,3,4,5,6,7,8,9,10,9,8,7,6,5,4,3,2,1,"K"]
 SHORT = [1,3,5,7,9,10,8,6,4,2,"K"]
 
+TEN = "X"
+
+def is_input(char):
+    return char.isdigit() or char.upper() == TEN
+
+def parse_input(char):
+    if char.upper() == TEN:
+        return 10
+    return int(char)
+
+def print_input(number):
+    if number == 10:
+        return TEN
+    return str(number)
+
 def rounds_for(mode):
     if mode == "short":
         return list(SHORT)
@@ -34,13 +49,13 @@ class Stichansagen:
         
     def load(self, inputs):
         if isinstance(inputs, str):
-            self.load([int(char) for char in inputs if char.isdigit()])
+            self.load([parse_input(char) for char in inputs if is_input(char)])
         else:
             for input in inputs:
                 self.input(input)
 
     def save(self):
-        return "".join(str(i) for i in self.inputs)
+        return "".join(print_input(i) for i in self.inputs)
 
     def input(self, number):
         if(self.is_over()):

@@ -172,11 +172,44 @@
             font-weight: bold;
         }
 
-        #inputs {
-            position: absolute;
-            opacity: 0;
-            width: 1px;
-            height: 1px;
+        .container {
+            padding-bottom: 7.5rem;
+        }
+
+        #keypad {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.3rem;
+            padding: 0.4rem;
+            padding-bottom: calc(0.4rem + env(safe-area-inset-bottom));
+            background-color: var(--bg-color);
+            border-top: 1px solid var(--border-color);
+        }
+
+        #keypad button {
+            height: 3rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--text-color);
+            background-color: var(--table-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.4rem;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        #keypad button:active {
+            background-color: var(--th-bg);
+        }
+
+        #keypad button * {
+            font-size: inherit;
             pointer-events: none;
         }
         .dran {
@@ -208,8 +241,21 @@
             </a>
         </div>
     </div>
-    <input type="text" id="inputs" inputmode="numeric" autocomplete="off" />
     <div id="game" class="container"></div>
+    <div id="keypad">
+        <button type="button" data-key="0">0</button>
+        <button type="button" data-key="1">1</button>
+        <button type="button" data-key="2">2</button>
+        <button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button>
+        <button type="button" data-key="5">5</button>
+        <button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button>
+        <button type="button" data-key="8">8</button>
+        <button type="button" data-key="9">9</button>
+        <button type="button" data-key="X">10</button>
+        <button type="button" data-key="undo" aria-label="Undo"><i class="fas fa-backspace"></i></button>
+    </div>
     
     <script>
         // Dark Mode Logic
@@ -255,20 +301,6 @@
             event.preventDefault();
             window.location.href = 'settings.html' + window.location.search;
         });
-
-        // Input Focus Logic
-        const hiddenInput = document.getElementById('inputs');
-    
-        function maintainFocus() {
-          if (document.activeElement !== hiddenInput) {
-            hiddenInput.focus();
-          }
-        }
-    
-        document.addEventListener('click', maintainFocus);
-        document.addEventListener('focus', maintainFocus, true);
-    
-        hiddenInput.focus();
       </script>
   </body>
 </html>

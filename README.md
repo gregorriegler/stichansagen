@@ -10,6 +10,6 @@ Try the browser version [here](http://gregorriegler.com/stichansagen/?p=Player1&
 
 - The url is your savegame. As you track the games progress, the url will change and be saved to your browser history.
 - It does not need a server and runs completely in the browser.
-- It is unfortunately not possible to call 10 "Stiche". As the number 10 is the only callable number that takes two digits, I sacrificed it for the sake of simple user input. It is highly unlikely for a 10 to be called anyways. 
+- Numbers are entered with an on-screen keypad from 0 to 10. On a computer the digit keys work too, `x` is 10 and backspace is undo. In the url a 10 is saved as `X`.
 - The games logic is separated from UI and is well tested. This should make it easy to extend and add functionality.
 - The game is written in python and uses pyscript with webassembly to run in the browser.
