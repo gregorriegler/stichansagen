@@ -112,6 +112,35 @@
     select {
       width: 100%;
     }
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+      -webkit-text-fill-color: var(--text-color);
+      -webkit-box-shadow: 0 0 0 100px var(--bg-color) inset;
+      box-shadow: 0 0 0 100px var(--bg-color) inset;
+      caret-color: var(--text-color);
+    }
+    button.remove {
+      flex: none;
+      width: 2.4rem;
+      height: 2.4rem;
+      padding: 0;
+      font-size: 1rem;
+      background: none;
+      color: var(--muted-color);
+      border: 1px solid var(--border-color);
+      border-radius: 0.3rem;
+      cursor: pointer;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    html {
+      color-scheme: light;
+    }
+    html:has(body.dark-mode) {
+      color-scheme: dark;
+    }
     .choice {
       display: flex;
       align-items: center;
@@ -173,16 +202,7 @@
 <form id="playerForm">
   <fieldset>
     <legend>Players</legend>
-    <div id="playerInputs">
-      <div class="player-field">
-        <label for="player1">1</label>
-        <input type="text" id="player1" name="player" required>
-      </div>
-      <div class="player-field">
-        <label for="player2">2</label>
-        <input type="text" id="player2" name="player" required>
-      </div>
-    </div>
+    <div id="playerInputs"></div>
     <button type="button" id="addPlayer" class="secondary">+ Add player</button>
   </fieldset>
 
@@ -228,7 +248,8 @@
   const currentPlayers = current.getAll('p');
   const currentInputs = current.get('inputs') || '';
   const startSelect = document.getElementById('start');
-  let playerCount = 2;
+  const minPlayers = 2;
+  const maxPlayers = 10;
 
   function playerFields() {
     return Array.from(playerForm.elements).filter(el => el.name === 'player');
@@ -246,28 +267,44 @@
     startSelect.selectedIndex = Math.max(selected, 0);
   }
 
-  function addPlayerField() {
-    playerCount++;
-    const playerField = document.createElement('div');
-    playerField.className = 'player-field';
-    playerField.innerHTML = `
-      <label for="player${playerCount}">${playerCount}</label>
-      <input type="text" id="player${playerCount}" name="player" required>
-    `;
-    playerInputs.appendChild(playerField);
+  function renumberPlayers() {
+    const fields = Array.from(playerInputs.children);
+    fields.forEach((field, idx) => {
+      const number = idx + 1;
+      field.querySelector('label').textContent = number;
+      field.querySelector('label').htmlFor = `player${number}`;
+      field.querySelector('input').id = `player${number}`;
+      field.querySelector('.remove').hidden = fields.length <= minPlayers;
+      field.querySelector('.remove').setAttribute('aria-label', `Remove player ${number}`);
+    });
+    addPlayerButton.hidden = fields.length >= maxPlayers;
     refreshStartOptions();
   }
 
-  while (playerCount < currentPlayers.length) {
-    addPlayerField();
+  function addPlayerField(name) {
+    const playerField = document.createElement('div');
+    playerField.className = 'player-field';
+    playerField.innerHTML = `
+      <label></label>
+      <input type="text" name="player" autocomplete="off" required>
+      <button type="button" class="remove"><i class="fas fa-times"></i></button>
+    `;
+    playerField.querySelector('input').value = name;
+    playerField.querySelector('.remove').addEventListener('click', () => {
+      playerField.remove();
+      renumberPlayers();
+    });
+    playerInputs.appendChild(playerField);
+    renumberPlayers();
   }
-  currentPlayers.forEach((name, idx) => {
-    document.getElementById(`player${idx + 1}`).value = name;
-  });
+
+  currentPlayers.slice(0, maxPlayers).forEach(addPlayerField);
+  while (playerInputs.children.length < minPlayers) {
+    addPlayerField('');
+  }
   if (current.get('mode') === 'short') {
     playerForm.elements['mode'].value = 'short';
   }
-  refreshStartOptions();
   if (currentPlayers.length) {
     const backLink = document.getElementById('backLink');
     backLink.href = 'index.html' + location.search;
@@ -280,11 +317,8 @@
   playerInputs.addEventListener('input', refreshStartOptions);
 
   addPlayerButton.addEventListener('click', () => {
-    if (playerCount < 10) {
-      addPlayerField();
-    } else {
-      alert('Maximum 10 players allowed.');
-    }
+    addPlayerField('');
+    playerInputs.lastElementChild.querySelector('input').focus();
   });
 
   playerForm.addEventListener('submit', (event) => {
