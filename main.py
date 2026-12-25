@@ -20,7 +20,7 @@ def draw_game(game):
 
 def refresh():
     queryString.set("inputs", game.save())
-    window.history.pushState(None, None, f"?{queryString}")
+    window.saveUrlSoon(f"?{queryString}")
     draw_game(game)
 
 def press(key):

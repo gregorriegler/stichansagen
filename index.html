@@ -247,7 +247,7 @@
             border: 1px solid var(--border-color);
             border-radius: 0.4rem;
             cursor: pointer;
-            touch-action: manipulation;
+            touch-action: none;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
             -webkit-user-select: none;
@@ -350,7 +350,7 @@
         // Holding a key repeats it
         const keypadElement = document.getElementById('keypad');
         const repeatDelay = 500;
-        const repeatInterval = 150;
+        const repeatInterval = 40;
         let repeatTimer = null;
         let repeated = false;
 
@@ -364,6 +364,7 @@
             stopRepeating();
             repeated = false;
             if (!button) return;
+            button.setPointerCapture(event.pointerId);
             const repeat = () => {
                 repeated = true;
                 button.click();
@@ -371,7 +372,7 @@
             };
             repeatTimer = setTimeout(repeat, repeatDelay);
         });
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => keypadElement.addEventListener(type, stopRepeating));
+        ['pointerup', 'pointercancel'].forEach(type => keypadElement.addEventListener(type, stopRepeating));
         keypadElement.addEventListener('click', (event) => {
             if (event.isTrusted && repeated) {
                 event.stopPropagation();
@@ -380,9 +381,29 @@
         }, true);
         keypadElement.addEventListener('contextmenu', event => event.preventDefault());
 
+        // The url is the savegame, written shortly after the last input
+        let pendingUrl = null;
+        let urlTimer = null;
+
+        function saveUrlNow() {
+            clearTimeout(urlTimer);
+            if (pendingUrl !== null) {
+                window.history.pushState(null, '', pendingUrl);
+                pendingUrl = null;
+            }
+        }
+
+        window.saveUrlSoon = (url) => {
+            pendingUrl = url;
+            clearTimeout(urlTimer);
+            urlTimer = setTimeout(saveUrlNow, 150);
+        };
+        window.addEventListener('pagehide', saveUrlNow);
+
         // Settings keep the current game
         document.getElementById('settingsLink').addEventListener('click', (event) => {
             event.preventDefault();
+            saveUrlNow();
             window.location.href = 'settings.html' + window.location.search;
         });
       </script>
