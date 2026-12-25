@@ -5,9 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Player Form</title>
   <style>
+    :root {
+      --bg-color: #f9f9f9;
+      --text-color: #333;
+      --field-bg: white;
+      --border-color: #ccc;
+      --button-bg: green;
+      --button-text: white;
+    }
+    body.dark-mode {
+      --bg-color: #121212;
+      --text-color: #e0e0e0;
+      --field-bg: #1e1e1e;
+      --border-color: #444;
+      --button-bg: #2e7d32;
+      --button-text: #e0e0e0;
+    }
+    html {
+      background-color: var(--bg-color);
+    }
+    html:has(body.dark-mode) {
+      background-color: #121212;
+    }
     body {
       font-family: Arial, sans-serif;
       margin: 20px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+    input[type="text"], select {
+      background-color: var(--field-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      padding: 0.3rem;
+    }
+    button {
+      background-color: var(--button-bg);
+      color: var(--button-text);
+      border: none;
+      padding: 0.4rem 0.8rem;
+      cursor: pointer;
     }
     form {
       max-width: 400px;
@@ -21,6 +58,13 @@
   </style>
 </head>
 <body>
+<script>
+  const savedDarkMode = localStorage.getItem('darkMode');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (savedDarkMode === 'enabled' || (savedDarkMode !== 'disabled' && prefersDark)) {
+    document.body.classList.add('dark-mode');
+  }
+</script>
 
 <h1>Enter Player Names</h1>
 <form id="playerForm">
@@ -38,6 +82,11 @@
     <label><input type="radio" name="mode" value="long" checked> Long game (1 up to 10 and back down)</label><br>
     <label><input type="radio" name="mode" value="short"> Short game (odd up, even down)</label>
   </div>
+  <div class="player-field">
+    <label for="start">Deals first:</label>
+    <select id="start" name="start"></select>
+    <span id="startHint"></span>
+  </div>
   <button type="button" id="addPlayer">Add Player</button>
   <button type="submit">Submit</button>
 </form>
@@ -49,7 +98,24 @@
   const current = new URLSearchParams(location.search);
   const currentPlayers = current.getAll('p');
   const currentInputs = current.get('inputs') || '';
+  const startSelect = document.getElementById('start');
   let playerCount = 2;
+
+  function playerFields() {
+    return Array.from(playerForm.elements).filter(el => el.name === 'player');
+  }
+
+  function refreshStartOptions() {
+    const selected = startSelect.selectedIndex;
+    startSelect.innerHTML = '';
+    playerFields().forEach((field, idx) => {
+      const option = document.createElement('option');
+      option.value = idx;
+      option.textContent = field.value.trim() || `Player ${idx + 1}`;
+      startSelect.appendChild(option);
+    });
+    startSelect.selectedIndex = Math.max(selected, 0);
+  }
 
   function addPlayerField() {
     playerCount++;
@@ -60,6 +126,7 @@
       <input type="text" id="player${playerCount}" name="player" required>
     `;
     playerInputs.appendChild(playerField);
+    refreshStartOptions();
   }
 
   while (playerCount < currentPlayers.length) {
@@ -71,6 +138,12 @@
   if (current.get('mode') === 'short') {
     playerForm.elements['mode'].value = 'short';
   }
+  refreshStartOptions();
+  if (currentInputs) {
+    startSelect.disabled = true;
+    document.getElementById('startHint').textContent = '(can only be changed before the first round)';
+  }
+  playerInputs.addEventListener('input', refreshStartOptions);
 
   addPlayerButton.addEventListener('click', () => {
     if (playerCount < 10) {
@@ -83,9 +156,9 @@
   playerForm.addEventListener('submit', (event) => {
     event.preventDefault(); // Prevent actual form submission
 
-    const players = Array.from(playerForm.elements)
-      .filter(el => el.name === 'player' && el.value.trim() !== '')
-      .map(el => el.value.trim());
+    const names = playerFields().map(el => el.value.trim());
+    const first = startSelect.disabled ? 0 : startSelect.selectedIndex;
+    const players = [...names.slice(first), ...names.slice(0, first)];
 
     const target = new URLSearchParams();
     players.forEach(player => target.append('p', player));
