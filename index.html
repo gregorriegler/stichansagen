@@ -246,6 +246,8 @@
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
 
         #keypad button:active {
@@ -340,6 +342,39 @@
                 enableDarkMode();
             }
         });
+
+        // Holding a key repeats it
+        const keypadElement = document.getElementById('keypad');
+        const repeatDelay = 500;
+        const repeatInterval = 150;
+        let repeatTimer = null;
+        let repeated = false;
+
+        function stopRepeating() {
+            clearTimeout(repeatTimer);
+            repeatTimer = null;
+        }
+
+        keypadElement.addEventListener('pointerdown', (event) => {
+            const button = event.target.closest('button');
+            stopRepeating();
+            repeated = false;
+            if (!button) return;
+            const repeat = () => {
+                repeated = true;
+                button.click();
+                repeatTimer = setTimeout(repeat, repeatInterval);
+            };
+            repeatTimer = setTimeout(repeat, repeatDelay);
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => keypadElement.addEventListener(type, stopRepeating));
+        keypadElement.addEventListener('click', (event) => {
+            if (event.isTrusted && repeated) {
+                event.stopPropagation();
+                repeated = false;
+            }
+        }, true);
+        keypadElement.addEventListener('contextmenu', event => event.preventDefault());
 
         // Settings keep the current game
         document.getElementById('settingsLink').addEventListener('click', (event) => {
