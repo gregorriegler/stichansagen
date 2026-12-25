@@ -43,6 +43,7 @@
             --correct-bg: #e3f4e5;
             --wrong-bg: #fde7e7;
             --current-bg: #e8f5e9;
+            --cursor-color: red;
         }
 
         body.dark-mode {
@@ -61,6 +62,7 @@
             --correct-bg: #17301d;
             --wrong-bg: #3a1a1a;
             --current-bg: #1b3a2a;
+            --cursor-color: #e0e0e0;
         }
 
         body {
@@ -260,7 +262,7 @@
         }
 
         .dran {
-            color: red;
+            color: var(--cursor-color);
             animation: blink-animation 1s steps(5, start) infinite;
             -webkit-animation: blink-animation 1s steps(5, start) infinite;
         }
