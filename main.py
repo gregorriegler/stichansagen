@@ -1,4 +1,4 @@
-from stichansagen import Stichansagen
+from stichansagen import Stichansagen, rounds_for
 from js import window, document, location, URLSearchParams
 from pyodide.ffi.wrappers import add_event_listener
 
@@ -9,7 +9,7 @@ game_container = document.getElementById("game")
 
 queryString = URLSearchParams.new(location.search)
 players = queryString.getAll("p")
-game = Stichansagen(players=players)
+game = Stichansagen(rounds=rounds_for(queryString.get("mode")), players=players)
 if(queryString.get("inputs")):
     game.load(queryString.get("inputs"))
     input_field.value = game.save()

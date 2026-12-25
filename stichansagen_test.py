@@ -1,5 +1,6 @@
 from stichansagen import Stichansagen
 from stichansagen import Play
+from stichansagen import rounds_for
 from textwrap import dedent
 
 
@@ -221,3 +222,21 @@ def test_play_print_dran():
 
 def test_play_print_dran():
     assert(Play().input(1).print_dran() == "1/?")
+def test_long_game_is_default():
+    assert Stichansagen().rounds == rounds_for("long")
+    assert rounds_for("long") == [1,2,3,4,5,6,7,8,9,10,9,8,7,6,5,4,3,2,1,"K"]
+
+def test_short_game_plays_odd_up_and_even_down():
+    assert rounds_for("short") == [1,3,5,7,9,10,8,6,4,2,"K"]
+
+def test_unknown_mode_is_long():
+    assert rounds_for(None) == rounds_for("long")
+    assert rounds_for("foo") == rounds_for("long")
+
+def test_short_game_is_over_after_its_rounds():
+    game = Stichansagen(rounds=rounds_for("short"), players=["Gregor", "Christina"])
+    game.load([0] * (11 * 2 * 2 - 1))
+    assert game.is_over() == False
+    assert game.info() == "Gregor gibt K"
+    game.input(0)
+    assert game.is_over() == True
