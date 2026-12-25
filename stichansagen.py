@@ -218,6 +218,3 @@ class Play:
     
 def NotPlayed():
     return Play()
-
-    
-# wer beginnt zu rufen ist falsch
