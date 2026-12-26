@@ -121,14 +121,25 @@
       box-shadow: 0 0 0 100px var(--bg-color) inset;
       caret-color: var(--text-color);
     }
-    button.move:disabled {
-      opacity: 0.25;
-      cursor: default;
-    }
     .player-field {
       gap: 0.4rem;
     }
-    button.move, button.remove {
+    .player-field.dragging {
+      opacity: 0.6;
+    }
+    .player-field.dragging input {
+      border-color: var(--accent-color);
+    }
+    button.drag {
+      cursor: grab;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    button.drag * {
+      pointer-events: none;
+    }
+    button.drag, button.remove {
       flex: none;
       width: 2.4rem;
       height: 2.4rem;
@@ -292,17 +303,50 @@
       field.querySelector('label').htmlFor = `player${number}`;
       field.querySelector('input').id = `player${number}`;
       field.querySelector('.remove').hidden = fields.length <= minPlayers;
-      field.querySelector('.up').hidden = gameStarted;
-      field.querySelector('.down').hidden = gameStarted;
-      field.querySelector('.up').disabled = idx === 0;
-      field.querySelector('.down').disabled = idx === fields.length - 1;
-      field.querySelector('.up').setAttribute('aria-label', `Move player ${number} up`);
-      field.querySelector('.down').setAttribute('aria-label', `Move player ${number} down`);
+      field.querySelector('.drag').hidden = gameStarted;
+      field.querySelector('.drag').setAttribute('aria-label', `Drag player ${number} to reorder`);
       field.querySelector('.remove').setAttribute('aria-label', `Remove player ${number}`);
     });
     addPlayerButton.hidden = fields.length >= maxPlayers;
     refreshStartOptions();
   }
+
+  let draggedField = null;
+
+  function startDragging(field) {
+    draggedField = field;
+    field.classList.add('dragging');
+  }
+
+  function dragTo(y) {
+    const others = Array.from(playerInputs.children).filter(field => field !== draggedField);
+    const below = others.find(field => {
+      const box = field.getBoundingClientRect();
+      return y < box.top + box.height / 2;
+    });
+    if (below) {
+      if (draggedField.nextElementSibling !== below) {
+        playerInputs.insertBefore(draggedField, below);
+        renumberPlayers();
+      }
+    } else if (playerInputs.lastElementChild !== draggedField) {
+      playerInputs.appendChild(draggedField);
+      renumberPlayers();
+    }
+  }
+
+  function stopDragging() {
+    if (!draggedField) return;
+    draggedField.classList.remove('dragging');
+    draggedField = null;
+    renumberPlayers();
+  }
+
+  document.addEventListener('pointermove', (event) => {
+    if (draggedField) dragTo(event.clientY);
+  });
+  document.addEventListener('pointerup', stopDragging);
+  document.addEventListener('pointercancel', stopDragging);
 
   function addPlayerField(name) {
     const playerField = document.createElement('div');
@@ -310,17 +354,12 @@
     playerField.innerHTML = `
       <label></label>
       <input type="text" name="player" autocomplete="off" required>
-      <button type="button" class="move up"><i class="fas fa-arrow-up"></i></button>
-      <button type="button" class="move down"><i class="fas fa-arrow-down"></i></button>
+      <button type="button" class="drag"><i class="fas fa-grip-lines"></i></button>
       <button type="button" class="remove"><i class="fas fa-times"></i></button>
     `;
-    playerField.querySelector('.up').addEventListener('click', () => {
-      playerInputs.insertBefore(playerField, playerField.previousElementSibling);
-      renumberPlayers();
-    });
-    playerField.querySelector('.down').addEventListener('click', () => {
-      playerInputs.insertBefore(playerField.nextElementSibling, playerField);
-      renumberPlayers();
+    playerField.querySelector('.drag').addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      startDragging(playerField);
     });
     playerField.querySelector('input').value = name;
     playerField.querySelector('.remove').addEventListener('click', () => {
