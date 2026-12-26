@@ -12,7 +12,7 @@ def test_cell_of_player_who_has_to_call():
     assert cell_html("?") == '<div class="cell"><span class="tricks"><span class="dran">█</span></span></div>'
 
 def test_cell_of_player_who_has_to_enter_tricks():
-    assert cell_html("1/?") == '<div class="cell"><span class="tricks">1 / <span class="dran">█</span></span></div>'
+    assert cell_html("?/1") == '<div class="cell"><span class="tricks"><span class="dran">█</span> / 1</span></div>'
 
 def test_correct_cell():
     assert cell_html("2/2:7") == '<div class="cell"><span class="tricks">2 / 2</span><span class="points correct">7</span></div>'

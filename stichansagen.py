@@ -234,7 +234,7 @@ class Play:
     
     def print(self):
         if(self.is_played()):
-            return str(self.called) + "/" + str(self.actual) + ":" + str(self.points())
+            return str(self.actual) + "/" + str(self.called) + ":" + str(self.points())
         elif(self.is_called()):
             return str(self.called)
         else:
@@ -242,7 +242,7 @@ class Play:
         
     def print_dran(self):
         if(self.is_called()):
-            return str(self.called) + "/" + "?" 
+            return "?" + "/" + str(self.called)
         else:
             return "?"
 
