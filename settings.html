@@ -76,6 +76,7 @@
       padding: 1rem;
     }
     fieldset {
+      min-width: 0;
       margin: 0 0 1rem 0;
       padding: 0.75rem 1rem 1rem;
       background-color: var(--card-bg);
@@ -120,7 +121,14 @@
       box-shadow: 0 0 0 100px var(--bg-color) inset;
       caret-color: var(--text-color);
     }
-    button.remove {
+    button.move:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+    .player-field {
+      gap: 0.4rem;
+    }
+    button.move, button.remove {
       flex: none;
       width: 2.4rem;
       height: 2.4rem;
@@ -204,6 +212,7 @@
     <legend>Players</legend>
     <div id="playerInputs"></div>
     <button type="button" id="addPlayer" class="secondary">+ Add player</button>
+    <span id="orderHint" class="hint"></span>
   </fieldset>
 
   <fieldset>
@@ -248,6 +257,7 @@
   const currentPlayers = current.getAll('p');
   const currentInputs = current.get('inputs') || '';
   const startSelect = document.getElementById('start');
+  const gameStarted = currentInputs !== '';
   const minPlayers = 2;
   const maxPlayers = 10;
 
@@ -255,17 +265,24 @@
     return Array.from(playerForm.elements).filter(el => el.name === 'player');
   }
 
+  let startField = null;
+
   function refreshStartOptions() {
-    const selected = startSelect.selectedIndex;
+    const fields = playerFields();
     startSelect.innerHTML = '';
-    playerFields().forEach((field, idx) => {
+    fields.forEach((field, idx) => {
       const option = document.createElement('option');
       option.value = idx;
       option.textContent = field.value.trim() || `Player ${idx + 1}`;
       startSelect.appendChild(option);
     });
-    startSelect.selectedIndex = Math.max(selected, 0);
+    startSelect.selectedIndex = Math.max(fields.indexOf(startField), 0);
+    startField = fields[startSelect.selectedIndex];
   }
+
+  startSelect.addEventListener('change', () => {
+    startField = playerFields()[startSelect.selectedIndex];
+  });
 
   function renumberPlayers() {
     const fields = Array.from(playerInputs.children);
@@ -275,6 +292,12 @@
       field.querySelector('label').htmlFor = `player${number}`;
       field.querySelector('input').id = `player${number}`;
       field.querySelector('.remove').hidden = fields.length <= minPlayers;
+      field.querySelector('.up').hidden = gameStarted;
+      field.querySelector('.down').hidden = gameStarted;
+      field.querySelector('.up').disabled = idx === 0;
+      field.querySelector('.down').disabled = idx === fields.length - 1;
+      field.querySelector('.up').setAttribute('aria-label', `Move player ${number} up`);
+      field.querySelector('.down').setAttribute('aria-label', `Move player ${number} down`);
       field.querySelector('.remove').setAttribute('aria-label', `Remove player ${number}`);
     });
     addPlayerButton.hidden = fields.length >= maxPlayers;
@@ -287,8 +310,18 @@
     playerField.innerHTML = `
       <label></label>
       <input type="text" name="player" autocomplete="off" required>
+      <button type="button" class="move up"><i class="fas fa-arrow-up"></i></button>
+      <button type="button" class="move down"><i class="fas fa-arrow-down"></i></button>
       <button type="button" class="remove"><i class="fas fa-times"></i></button>
     `;
+    playerField.querySelector('.up').addEventListener('click', () => {
+      playerInputs.insertBefore(playerField, playerField.previousElementSibling);
+      renumberPlayers();
+    });
+    playerField.querySelector('.down').addEventListener('click', () => {
+      playerInputs.insertBefore(playerField.nextElementSibling, playerField);
+      renumberPlayers();
+    });
     playerField.querySelector('input').value = name;
     playerField.querySelector('.remove').addEventListener('click', () => {
       playerField.remove();
@@ -313,6 +346,7 @@
   if (currentInputs) {
     startSelect.disabled = true;
     document.getElementById('startHint').textContent = 'Can only be changed before the first round.';
+    document.getElementById('orderHint').textContent = 'The order can only be changed before the first round.';
   }
   playerInputs.addEventListener('input', refreshStartOptions);
 
