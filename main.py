@@ -17,6 +17,10 @@ if(queryString.get("inputs")):
 def draw_game(game):
     game_container.innerHTML = table_html(game)
     output.textContent = game.info()
+    for button in keypad.querySelectorAll("button"):
+        key = button.dataset.key
+        if(is_input(key)):
+            button.disabled = not game.allows(parse_input(key))
 
 def refresh():
     queryString.set("inputs", game.save())

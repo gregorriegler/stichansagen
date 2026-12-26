@@ -52,12 +52,25 @@ class Stichansagen:
             self.load([parse_input(char) for char in inputs if is_input(char)])
         else:
             for input in inputs:
-                self.input(input)
+                self.apply(input)
 
     def save(self):
         return "".join(print_input(i) for i in self.inputs)
 
     def input(self, number):
+        if(self.allows(number)):
+            self.apply(number)
+
+    def allows(self, number):
+        return not self.is_over() and 0 <= number <= self.cards()
+
+    def cards(self):
+        round = self.rounds[self.roundIndex]
+        if(isinstance(round, int)):
+            return round
+        return 10
+
+    def apply(self, number):
         if(self.is_over()):
             return
         self.inputs.append(number)

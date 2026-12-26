@@ -84,13 +84,13 @@ def test_start_next_round():
     
     game.input(0)
     game.input(1)
-    game.input(2)
     game.input(1)
-    game.input(3)
+    game.input(1)
+    game.input(2)
     
     assert game.body() == [
-        ["1", "1/1:6", "0/2:-5"],
-        ["2", "3", "?"],
+        ["1", "1/1:6", "0/1:-5"],
+        ["2", "2", "?"],
         ["", "6", "-5"]
     ]
 
@@ -264,3 +264,38 @@ def test_load_ignores_other_characters():
     game = Stichansagen(rounds=[10], players=["Gregor", "Christina"])
     game.load("0a-1 .")
     assert game.inputs == [0, 1]
+
+def test_cannot_call_more_tricks_than_cards():
+    game = Stichansagen(rounds=[1, 2], players=["Gregor", "Christina"])
+    game.load([0, 0, 0, 0])
+    assert game.allows(2) == True
+    assert game.allows(3) == False
+    game.input(3)
+    assert game.inputs == [0, 0, 0, 0]
+    game.input(2)
+    assert game.inputs == [0, 0, 0, 0, 2]
+
+def test_cannot_make_more_tricks_than_cards():
+    game = Stichansagen(rounds=[1, 2], players=["Gregor", "Christina"])
+    game.input(0)
+    game.input(1)
+    game.input(2)
+    assert game.inputs == [0, 1]
+
+def test_last_round_allows_up_to_ten():
+    game = Stichansagen(rounds=["K"], players=["Gregor", "Christina"])
+    assert game.allows(10) == True
+    assert game.allows(11) == False
+
+def test_nothing_is_allowed_when_over():
+    game = Stichansagen(rounds=[1], players=["Gregor", "Christina"])
+    game.load([0, 0, 0, 0])
+    assert game.allows(0) == False
+
+def test_old_savegames_with_unrealistic_numbers_still_load():
+    game = Stichansagen(rounds=[1, 2], players=["Gregor", "Christina"])
+    game.load("4433")
+    assert game.inputs == [4, 4, 3, 3]
+    game.input(1)
+    game.undo()
+    assert game.inputs == [4, 4, 3, 3]

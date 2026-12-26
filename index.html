@@ -254,7 +254,12 @@
             -webkit-touch-callout: none;
         }
 
-        #keypad button:active {
+        #keypad button:disabled {
+            opacity: 0.25;
+            cursor: default;
+        }
+
+        #keypad button:active:not(:disabled) {
             background-color: var(--th-bg);
         }
 
