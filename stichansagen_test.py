@@ -282,10 +282,10 @@ def test_cannot_make_more_tricks_than_cards():
     game.input(2)
     assert game.inputs == [0, 1]
 
-def test_last_round_allows_up_to_ten():
+def test_round_k_has_one_card():
     game = Stichansagen(rounds=["K"], players=["Gregor", "Christina"])
-    assert game.allows(10) == True
-    assert game.allows(11) == False
+    assert game.allows(1) == True
+    assert game.allows(2) == False
 
 def test_nothing_is_allowed_when_over():
     game = Stichansagen(rounds=[1], players=["Gregor", "Christina"])

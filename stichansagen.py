@@ -68,7 +68,7 @@ class Stichansagen:
         round = self.rounds[self.roundIndex]
         if(isinstance(round, int)):
             return round
-        return 10
+        return 1
 
     def apply(self, number):
         if(self.is_over()):
