@@ -21,7 +21,9 @@ def draw_game(game):
 
 def draw_keypad(game):
     undo = keypad.querySelector("[data-key=undo]")
-    keys = 1
+    new_game = keypad.querySelector("[data-key=new]")
+    new_game.hidden = not game.is_over()
+    keys = 1 if new_game.hidden else 2
     for button in keypad.querySelectorAll("button"):
         key = button.dataset.key
         if(is_input(key)):
@@ -39,7 +41,19 @@ def refresh():
     window.saveUrlSoon(f"?{queryString}")
     draw_game(game)
 
+def start_new_game():
+    query = URLSearchParams.new()
+    for player in game.next_game_players():
+        query.append("p", player)
+    if(queryString.get("mode")):
+        query.set("mode", queryString.get("mode"))
+    window.startNewGame(f"?{query}")
+
 def press(key):
+    if(key == "new"):
+        if(game.is_over()):
+            start_new_game()
+        return
     if(key == "undo"):
         game.undo()
     elif(is_input(key)):

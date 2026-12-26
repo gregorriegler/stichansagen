@@ -299,3 +299,8 @@ def test_old_savegames_with_unrealistic_numbers_still_load():
     game.input(1)
     game.undo()
     assert game.inputs == [4, 4, 3, 3]
+
+def test_next_game_is_dealt_by_the_next_player():
+    game = Stichansagen(players=["Max", "Gregor", "Inge"])
+    assert game.next_game_players() == ["Gregor", "Inge", "Max"]
+    assert game.players == ["Max", "Gregor", "Inge"]

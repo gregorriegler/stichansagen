@@ -314,6 +314,7 @@
         <button type="button" data-key="8">8</button>
         <button type="button" data-key="9">9</button>
         <button type="button" data-key="X">10</button>
+        <button type="button" data-key="new" hidden>New game</button>
         <button type="button" data-key="undo" aria-label="Undo"><i class="fas fa-backspace"></i></button>
     </div>
     
@@ -408,6 +409,11 @@
             urlTimer = setTimeout(saveUrlNow, 150);
         };
         window.addEventListener('pagehide', saveUrlNow);
+
+        window.startNewGame = (url) => {
+            saveUrlNow();
+            window.location.href = url;
+        };
 
         // Settings keep the current game
         document.getElementById('settingsLink').addEventListener('click', (event) => {

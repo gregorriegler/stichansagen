@@ -41,6 +41,9 @@ class Stichansagen:
 
     def add_player(self, name):
         self.players.append(name)
+
+    def next_game_players(self):
+        return self.players[1:] + self.players[:1]
         
     def undo(self):
         without_last = self.inputs[:-1]
