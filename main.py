@@ -17,10 +17,22 @@ if(queryString.get("inputs")):
 def draw_game(game):
     game_container.innerHTML = table_html(game)
     output.textContent = game.info()
+    draw_keypad(game)
+
+def draw_keypad(game):
+    undo = keypad.querySelector("[data-key=undo]")
+    keys = 1
     for button in keypad.querySelectorAll("button"):
         key = button.dataset.key
         if(is_input(key)):
-            button.disabled = not game.allows(parse_input(key))
+            button.hidden = not game.allows(parse_input(key))
+            if(not button.hidden):
+                keys += 1
+    one_row = keys <= 4
+    columns = keys if one_row else (keys + 1) // 2
+    keypad.style.setProperty("--columns", str(columns))
+    keypad.classList.toggle("one-row", one_row)
+    undo.style.gridColumn = "span 2" if (not one_row and keys % 2 == 1) else ""
 
 def refresh():
     queryString.set("inputs", game.save())

@@ -230,7 +230,7 @@
             width: 100%;
             box-sizing: border-box;
             display: grid;
-            grid-template-columns: repeat(6, 1fr);
+            grid-template-columns: repeat(var(--columns, 6), 1fr);
             gap: 0.3rem;
             padding: 0.4rem;
             padding-bottom: calc(0.4rem + env(safe-area-inset-bottom));
@@ -254,12 +254,16 @@
             -webkit-touch-callout: none;
         }
 
-        #keypad button:disabled {
-            opacity: 0.25;
-            cursor: default;
+        #keypad button[hidden] {
+            display: none;
         }
 
-        #keypad button:active:not(:disabled) {
+        #keypad.one-row button {
+            height: calc(2 * var(--key) + 0.3rem);
+            font-size: 1.8rem;
+        }
+
+        #keypad button:active {
             background-color: var(--th-bg);
         }
 
