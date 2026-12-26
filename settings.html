@@ -352,9 +352,9 @@
     const playerField = document.createElement('div');
     playerField.className = 'player-field';
     playerField.innerHTML = `
+      <button type="button" class="drag"><i class="fas fa-grip-lines"></i></button>
       <label></label>
       <input type="text" name="player" autocomplete="off" required>
-      <button type="button" class="drag"><i class="fas fa-grip-lines"></i></button>
       <button type="button" class="remove"><i class="fas fa-times"></i></button>
     `;
     playerField.querySelector('.drag').addEventListener('pointerdown', (event) => {
