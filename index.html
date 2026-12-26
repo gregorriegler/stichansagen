@@ -100,6 +100,29 @@
             font-weight: bold;
         }
 
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        #newGame {
+            padding: 0.3rem 0.7rem;
+            font-size: 0.9rem;
+            font-weight: bold;
+            white-space: nowrap;
+            color: var(--header-bg);
+            background-color: var(--header-text);
+            border: none;
+            border-radius: 1rem;
+            cursor: pointer;
+        }
+
+        #newGame[hidden] {
+            display: none;
+        }
+
         .header-controls {
             display: flex;
             align-items: center;
@@ -291,7 +314,10 @@
   </head>
   <body>
     <div class="header">
-        <p id="output" class="info-text"></p>
+        <div class="header-info">
+            <p id="output" class="info-text"></p>
+            <button type="button" id="newGame" hidden>New game</button>
+        </div>
         <div class="header-controls">
             <button id="darkModeToggle" class="icon-button">
                 <i class="fas fa-moon"></i>
@@ -314,7 +340,6 @@
         <button type="button" data-key="8">8</button>
         <button type="button" data-key="9">9</button>
         <button type="button" data-key="X">10</button>
-        <button type="button" data-key="new" hidden>New game</button>
         <button type="button" data-key="undo" aria-label="Undo"><i class="fas fa-backspace"></i></button>
     </div>
     

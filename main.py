@@ -7,6 +7,7 @@ from pyodide.ffi.wrappers import add_event_listener
 output = document.getElementById("output")
 game_container = document.getElementById("game")
 keypad = document.getElementById("keypad")
+new_game = document.getElementById("newGame")
 
 queryString = URLSearchParams.new(location.search)
 players = queryString.getAll("p")
@@ -17,13 +18,12 @@ if(queryString.get("inputs")):
 def draw_game(game):
     game_container.innerHTML = table_html(game)
     output.textContent = game.info()
+    new_game.hidden = not game.is_over()
     draw_keypad(game)
 
 def draw_keypad(game):
     undo = keypad.querySelector("[data-key=undo]")
-    new_game = keypad.querySelector("[data-key=new]")
-    new_game.hidden = not game.is_over()
-    keys = 1 if new_game.hidden else 2
+    keys = 1
     for button in keypad.querySelectorAll("button"):
         key = button.dataset.key
         if(is_input(key)):
@@ -49,11 +49,11 @@ def start_new_game():
         query.set("mode", queryString.get("mode"))
     window.startNewGame(f"?{query}")
 
+def handle_new_game(_):
+    if(game.is_over()):
+        start_new_game()
+
 def press(key):
-    if(key == "new"):
-        if(game.is_over()):
-            start_new_game()
-        return
     if(key == "undo"):
         game.undo()
     elif(is_input(key)):
@@ -78,4 +78,5 @@ def handle_keydown(event):
 draw_game(game)
 
 add_event_listener(keypad, "click", handle_click)
+add_event_listener(new_game, "click", handle_new_game)
 add_event_listener(document, "keydown", handle_keydown)
