@@ -300,7 +300,22 @@ def test_old_savegames_with_unrealistic_numbers_still_load():
     game.undo()
     assert game.inputs == [4, 4, 3, 3]
 
-def test_next_game_is_dealt_by_the_next_player():
+def test_next_game_is_dealt_by_the_player_after_the_last_dealer():
     game = Stichansagen(players=["Max", "Gregor", "Inge"])
-    assert game.next_game_players() == ["Gregor", "Inge", "Max"]
+    game.load([0] * 20 * 3 * 2)
+    assert game.is_over()
+    assert game.gibt() == "Gregor"
+    assert game.next_game_players() == ["Inge", "Max", "Gregor"]
     assert game.players == ["Max", "Gregor", "Inge"]
+
+def test_next_game_keeps_the_order_when_the_last_player_dealt_last():
+    game = Stichansagen(players=["Max", "Gregor", "Inge", "Eva"])
+    game.load([0] * 20 * 4 * 2)
+    assert game.gibt() == "Eva"
+    assert game.next_game_players() == ["Max", "Gregor", "Inge", "Eva"]
+
+def test_next_short_game_is_dealt_by_the_player_after_the_last_dealer():
+    game = Stichansagen(rounds=rounds_for("short"), players=["Max", "Gregor", "Inge"])
+    game.load([0] * 11 * 3 * 2)
+    assert game.gibt() == "Gregor"
+    assert game.next_game_players() == ["Inge", "Max", "Gregor"]
